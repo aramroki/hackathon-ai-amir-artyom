@@ -1,0 +1,68 @@
+export const SUBJECTS = ['математика', 'физика', 'химия', 'информатика']
+
+export const EXAMPLES = [
+  {
+    id: 'math-ru',
+    subject: 'математика',
+    language: 'ru',
+    task: 'Реши уравнение 2x + 3 = 11',
+    studentAnswer: 'x = 2',
+    correctAnswer: '5',
+  },
+  {
+    id: 'math-kk',
+    subject: 'математика',
+    language: 'kk',
+    task: 'Теңдеуді шеш: 3y - 4 = 8',
+    studentAnswer: 'y = 4',
+    correctAnswer: '4',
+  },
+  {
+    id: 'physics-ru',
+    subject: 'физика',
+    language: 'ru',
+    task: 'Машина едет со скоростью 10 м/с в течение 2 с. Найди путь.',
+    studentAnswer: '5 м',
+    correctAnswer: '20 м',
+  },
+  {
+    id: 'physics-kk',
+    subject: 'физика',
+    language: 'kk',
+    task: 'Машина 10 м/с жылдамдықпен 2 с жүрді. Жолды тап.',
+    studentAnswer: '5 м',
+    correctAnswer: '20 м',
+  },
+  {
+    id: 'chemistry-ru',
+    subject: 'химия',
+    language: 'ru',
+    task: 'Сбалансируй реакцию: H2 + O2 → H2O',
+    studentAnswer: 'H2 + O2 → H2O',
+    correctAnswer: '2H2 + O2 → 2H2O',
+  },
+  {
+    id: 'chemistry-kk',
+    subject: 'химия',
+    language: 'kk',
+    task: 'Реакцияны теңестір: H2 + O2 → H2O',
+    studentAnswer: 'H2 + O2 → H2O',
+    correctAnswer: '2H2 + O2 → 2H2O',
+  },
+  {
+    id: 'cs-ru',
+    subject: 'информатика',
+    language: 'ru',
+    task: 'Цикл перебирает i от 1 до 5 и прибавляет i к сумме. Чему равна сумма?',
+    studentAnswer: '5',
+    correctAnswer: '15',
+  },
+  {
+    id: 'cs-kk',
+    subject: 'информатика',
+    language: 'kk',
+    task: 'Цикл i-ді 1-ден 5-ке дейін өзгертіп, оны қосындыға қосады. Қосынды қандай?',
+    studentAnswer: '5',
+    correctAnswer: '15',
+  },
+]

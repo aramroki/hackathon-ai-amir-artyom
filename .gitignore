@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+
+__pycache__/
+*.pyc
+.venv/
+bench_results.json
+models/*
+!models/.gitkeep
+*.gguf
+*.safetensors
