@@ -23,7 +23,7 @@ const TABS = [
 
 export default function TabBar({ tab, onChange }) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-10 border-t border-edge bg-surface/95 backdrop-blur">
+    <nav className="fixed bottom-0 left-0 right-0 z-10 border-t border-edge bg-surface/95 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur">
       <div className="mx-auto grid w-full max-w-[390px] grid-cols-4">
         {TABS.map((item) => {
           const active = item.id === tab
@@ -33,22 +33,26 @@ export default function TabBar({ tab, onChange }) {
               type="button"
               onClick={() => onChange(item.id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] transition ${
-                active ? 'text-accent' : 'text-muted'
-              }`}
+              className="flex items-center justify-center py-2.5"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5"
+              <span
+                className={`flex flex-col items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] transition ${
+                  active ? 'bg-accentSoft font-bold text-accent' : 'text-muted'
+                }`}
               >
-                <path d={item.path} />
-              </svg>
-              {item.label}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  <path d={item.path} />
+                </svg>
+                {item.label}
+              </span>
             </button>
           )
         })}

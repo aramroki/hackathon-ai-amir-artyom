@@ -36,13 +36,13 @@ export default function About() {
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-[26px] font-bold leading-tight text-ink">О проекте</h1>
+        <h1 className="text-display">О проекте</h1>
         <p className="mt-1.5 text-sm leading-snug text-muted">
           ИИ-репетитор, который помогает понять ошибку, а не даёт готовый ответ.
         </p>
       </header>
 
-      <section className="mb-4 rounded-2xl border border-edge bg-surface p-4">
+      <section className="mb-4 rounded-card bg-surface shadow-card p-4">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-accent">
           Как это работает
         </h2>
@@ -56,7 +56,7 @@ export default function About() {
         </ol>
       </section>
 
-      <section className="mb-4 rounded-2xl border border-edge bg-surface p-4">
+      <section className="mb-4 rounded-card bg-surface shadow-card p-4">
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
           Принципы
         </h2>
@@ -66,7 +66,7 @@ export default function About() {
         </p>
       </section>
 
-      <section className="rounded-2xl border border-edge bg-surface p-4">
+      <section className="rounded-card bg-surface shadow-card p-4">
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
           Частые вопросы
         </h2>

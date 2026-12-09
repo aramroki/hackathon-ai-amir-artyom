@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { EXAMPLES, SUBJECTS } from '../data/examples.js'
 
+const SUBJECT_STYLE = {
+  математика: { bg: 'bg-pastel-mint', emoji: '🧮' },
+  физика: { bg: 'bg-pastel-sky', emoji: '⚡' },
+  химия: { bg: 'bg-pastel-peach', emoji: '🧪' },
+  информатика: { bg: 'bg-pastel-lilac', emoji: '💻' },
+}
+
 export default function Examples({ onOpen }) {
   const [subject, setSubject] = useState('все')
 
@@ -9,7 +16,7 @@ export default function Examples({ onOpen }) {
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-[26px] font-bold leading-tight text-ink">Примеры задач</h1>
+        <h1 className="text-display">Примеры задач</h1>
         <p className="mt-1.5 text-sm leading-snug text-muted">
           Возьми готовый пример и открой его в репетиторе.
         </p>
@@ -33,34 +40,40 @@ export default function Examples({ onOpen }) {
       </div>
 
       <div className="space-y-3">
-        {visible.map((example) => (
-          <article key={example.id} className="rounded-2xl border border-edge bg-surface p-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="rounded-full bg-accentSoft px-2.5 py-1 text-[11px] font-semibold text-accent">
-                {example.subject}
-              </span>
-              <span className="text-[11px] text-muted">
-                {example.language === 'kk' ? 'Қазақ тілі' : 'Русский'}
-              </span>
-            </div>
-
-            <p className="text-sm font-medium leading-snug text-ink">{example.task}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Ответ ученика: <span className="text-ink">{example.studentAnswer}</span>
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
-              Эталон для проверки: <span className="text-ink">{example.correctAnswer}</span>
-            </p>
-
-            <button
-              type="button"
-              onClick={() => onOpen(example)}
-              className="mt-3 w-full rounded-xl border border-accent/40 bg-accentSoft py-2 text-xs font-semibold text-accent transition active:scale-[0.99]"
+        {visible.map((example) => {
+          const style = SUBJECT_STYLE[example.subject] || SUBJECT_STYLE.математика
+          return (
+            <article
+              key={example.id}
+              className={`${style.bg} animate-rise rounded-card p-5 shadow-card`}
             >
-              Открыть в репетиторе
-            </button>
-          </article>
-        ))}
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-surface/70 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                  {style.emoji} {example.subject}
+                </span>
+                <span className="text-[11px] text-muted">
+                  {example.language === 'kk' ? 'Қазақ тілі' : 'Русский'}
+                </span>
+              </div>
+
+              <p className="text-sm font-medium leading-snug text-ink">{example.task}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Ответ ученика: <span className="text-ink">{example.studentAnswer}</span>
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Эталон для проверки: <span className="text-ink">{example.correctAnswer}</span>
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onOpen(example)}
+                className="mt-3 w-full rounded-full bg-surface py-2.5 text-xs font-bold text-accent shadow-soft transition active:scale-[0.98]"
+              >
+                Открыть в репетиторе
+              </button>
+            </article>
+          )
+        })}
       </div>
     </>
   )

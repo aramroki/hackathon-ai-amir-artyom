@@ -106,19 +106,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas pb-20">
-      <header className="mx-auto w-full max-w-[390px] px-4 pt-5">
-        <div className="flex items-center gap-2">
-          <img src="/assets/logo.svg" alt="" className="h-8 w-8" />
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-              AI Education
-            </p>
-            <p className="text-[11px] text-muted">Офлайн-репетитор</p>
-          </div>
+      <header className="mx-auto flex w-full max-w-[390px] items-center justify-between px-5 pt-[max(20px,env(safe-area-inset-top))]">
+        <div className="flex items-center gap-2.5">
+          <img src="/assets/logo.svg" alt="" className="h-10 w-10" />
+          <span className="text-title">Tutor</span>
         </div>
+        <span className="rounded-full bg-accentSoft px-3 py-1.5 text-caption font-bold text-brand-dark">
+          AI Education
+        </span>
       </header>
 
-      <main className="mx-auto w-full max-w-[390px] px-4 pt-5">
+      <main className="mx-auto w-full max-w-[390px] px-5 pt-5">
         {tab === 'tutor' && (
           <Tutor
             form={form}

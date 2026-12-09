@@ -5,13 +5,42 @@ const LANGUAGES = [
 ]
 
 const fieldClass =
-  'w-full rounded-xl border border-edge bg-field px-3.5 py-2.5 text-sm text-ink ' +
-  'outline-none transition placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/30'
-const labelClass = 'mb-1.5 block text-xs font-medium text-muted'
+  'w-full rounded-field border-2 border-transparent bg-field px-4 py-3 text-body text-ink ' +
+  'outline-none transition placeholder:text-inkFaint focus:border-brand focus:bg-surface'
+const labelClass = 'mb-2 block text-caption font-semibold text-muted'
 
 function Spinner() {
   return (
-    <span className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+    <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+  )
+}
+
+function Loader() {
+  return (
+    <div className="card animate-rise mt-4" role="status" aria-live="polite">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="h-2.5 w-2.5 animate-dot rounded-full bg-brand"
+              style={{ animationDelay: `${i * 0.15}s` }}
+            />
+          ))}
+        </div>
+        <span className="text-caption font-semibold text-muted">
+          Репетитор думает…
+        </span>
+      </div>
+      <div className="space-y-2.5">
+        {['w-full', 'w-11/12', 'w-2/3'].map((w, i) => (
+          <div
+            key={i}
+            className={`h-3.5 ${w} animate-shimmer rounded-full bg-gradient-to-r from-brand-soft via-brand-tint to-brand-soft bg-[length:200%_100%]`}
+          />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -26,16 +55,24 @@ export default function Tutor({
 }) {
   return (
     <>
-      <header className="mb-5">
-        <h1 className="text-[26px] font-bold leading-tight text-ink">
-          ИИ-репетитор, который не говорит ответ
-        </h1>
-        <p className="mt-1.5 text-sm leading-snug text-muted">
-          Разберём ошибку, подскажем шаги и зададим вопрос. Ответ ты найдёшь сам.
+      <section className="relative mb-6 animate-rise overflow-hidden rounded-card bg-pastel-mint p-6">
+        <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-brand/15" />
+        <div className="absolute -bottom-8 right-8 h-20 w-20 rounded-full bg-white/50" />
+        <p className="mb-1 text-caption font-semibold text-brand-dark">
+          Привет! 👋
         </p>
-      </header>
+        <h1 className="relative text-display">
+          Разберёмся
+          <br />
+          вместе
+        </h1>
+        <p className="relative mt-3 text-body text-muted">
+          Задай вопрос — я не дам готовый ответ, зато помогу дойти до него
+          самому.
+        </p>
+      </section>
 
-      <form onSubmit={submit} className="rounded-2xl border border-edge bg-surface p-4">
+      <form onSubmit={submit} className="card animate-rise" style={{ animationDelay: '0.05s' }}>
         <div>
           <label className={labelClass} htmlFor="task">
             Задача
@@ -123,38 +160,34 @@ export default function Tutor({
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition active:scale-[0.99] disabled:opacity-60"
-        >
+        <button type="submit" disabled={loading} className="btn-primary mt-4">
           {loading ? (
             <>
-              <Spinner /> Думает… до 10 секунд
+              <Spinner /> Думаю…
             </>
           ) : (
             'Спросить'
           )}
         </button>
-
-        {loading && (
-          <div role="status" className="mt-3 flex items-center gap-2 text-xs text-muted">
-            <Spinner /> Ищу ошибку и готовлю подсказку…
-          </div>
-        )}
       </form>
+
+      {loading && <Loader />}
 
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm leading-snug text-danger"
+          className="card animate-rise mt-4 border border-danger/20 bg-danger-soft"
         >
-          {error}
+          <div className="mb-2 flex items-center gap-3">
+            <span className="text-2xl">😔</span>
+            <h2 className="text-title">Сервис недоступен</h2>
+          </div>
+          <p className="text-sm leading-snug text-muted">{error}</p>
         </div>
       )}
 
       {answer && (
-        <section className="mt-4 space-y-3 rounded-2xl border border-edge bg-surface p-4">
+        <section className="card animate-rise mt-4 space-y-4 bg-brand-tint">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ok">
             <span className="inline-block h-2 w-2 rounded-full bg-ok" />
             Подсказка готова
@@ -177,7 +210,7 @@ export default function Tutor({
             </ol>
           </div>
 
-          <div className="rounded-xl bg-accentSoft p-3">
+          <div className="rounded-field bg-accentSoft p-4">
             <h2 className="mb-1 text-xs font-semibold text-accent">Проверочный вопрос</h2>
             <p className="text-sm leading-relaxed text-ink">{answer.checkQuestion}</p>
           </div>
