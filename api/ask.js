@@ -543,7 +543,13 @@ export default async function handler(req, res) {
   // приходит только скрыто из примеров. Флаг _official ставит api/tutor.js.
   const official =
     body._official === true || 'student_answer' in body || 'correct_answer' in body
-  const studentIsCorrect = correctAnswer !== '' && isSameAnswer(studentAnswer, correctAnswer)
+  // Демо-форма принимает «x = 4»: сравниваем часть после «=», официальный
+  // формат датасета (голое значение) этим не затрагивается.
+  const studentForCheck = studentAnswer.includes('=')
+    ? studentAnswer.split('=').pop().trim()
+    : studentAnswer
+  const studentIsCorrect =
+    correctAnswer !== '' && isSameAnswer(studentForCheck, correctAnswer)
 
   if (!task || !studentAnswer || (official && !correctAnswer)) {
     return send(res, 400, {

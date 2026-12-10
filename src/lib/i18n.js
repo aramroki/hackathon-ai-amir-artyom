@@ -36,6 +36,9 @@ export const UI_TEXT = {
       formSub: 'Ответим подсказкой по шагам, а не готовым решением.',
       labelTask: 'Задача',
       labelStudent: 'Ответ ученика',
+      correctOptional: 'Проверенный ответ (необязательно)',
+      correctHint: 'Заполняет проверяющий — репетитор сверит с ним ответ ученика.',
+      correctPlaceholder: 'Если известен',
       labelSubject: 'Предмет',
       studentPlaceholder: 'Ваш ответ',
       placeholders: {
@@ -170,6 +173,9 @@ export const UI_TEXT = {
       formSub: 'Дайын шешіммен емес, қадамдық кеңеспен жауап береміз.',
       labelTask: 'Есеп',
       labelStudent: 'Оқушы жауабы',
+      correctOptional: 'Тексерілген жауап (міндетті емес)',
+      correctHint: 'Тексеруші толтырады — репетитор оқушы жауабын сонымен салыстырады.',
+      correctPlaceholder: 'Белгілі болса',
       labelSubject: 'Пән',
       studentPlaceholder: 'Сіздің жауабыңыз',
       placeholders: {

@@ -224,6 +224,24 @@ export default function Tutor({
             />
           </div>
 
+          <details className="group mt-3">
+            <summary className="cursor-pointer text-caption font-semibold text-muted transition hover:text-brand-dark">
+              {t.correctOptional}
+            </summary>
+            <div className="mt-2">
+              <p className="mb-2 text-xs leading-relaxed text-inkFaint">{t.correctHint}</p>
+              <input
+                id="correctAnswer"
+                name="correctAnswer"
+                type="text"
+                value={form.correctAnswer}
+                onChange={change}
+                placeholder={t.correctPlaceholder}
+                className={fieldClass}
+              />
+            </div>
+          </details>
+
           <div className="mt-5">
             <span className={labelClass}>{t.labelSubject}</span>
             <SubjectWheel value={form.subject} onChange={(value) => pick('subject', value)} lang={form.language} />
