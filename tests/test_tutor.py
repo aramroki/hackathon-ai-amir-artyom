@@ -83,6 +83,27 @@ class FinalizeTest(unittest.TestCase):
         self.assertTrue(answer.diagnosis)
         self.assertNotIn("ошибся", answer.text().lower())
 
+    def test_uses_static_training_fewshot(self):
+        seen = {}
+
+        class Capturing:
+            def generate(self, row, fewshot):
+                seen["fewshot"] = fewshot
+                return json.dumps(
+                    {
+                        "diagnosis": "Ошибка в шаге.",
+                        "hint_steps": ["Шаг один.", "Шаг два."],
+                        "check_question": "Что дальше?",
+                    },
+                    ensure_ascii=False,
+                )
+
+        tutor = tutor_with("")
+        tutor.backend = Capturing()
+        tutor.fewshot = [{"subject": "physics", "language": "ru"}]
+        tutor.answer(ROW)
+        self.assertEqual(seen["fewshot"], [{"subject": "physics", "language": "ru"}])
+
     def test_correct_student_answer_is_confirmed(self):
         row = {**ROW, "student_answer": "5"}
         output = json.dumps(

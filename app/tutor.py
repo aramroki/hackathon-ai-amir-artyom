@@ -321,9 +321,12 @@ class Tutor:
         name = backend or os.getenv("TUTOR_BACKEND", "rule")
         self.backend = BACKENDS[name]()
         self.fewshot_k = int(os.getenv("FEWSHOT_K", "2")) if fewshot_k is None else fewshot_k
-        # Кэш train.csv для подбора few-shot под предмет и язык конкретной записи.
+        # Кэш train.csv (на будущее/совместимость); в inference не используется.
         self.train_rows = load_train_rows()
-        # Совместимость со старым вызовом: статичные примеры «по одному на язык».
+        # Статичные примеры «по одному на язык» — ровно тот контекст, с которым
+        # модель обучалась в Kaggle (load_fewshot в ноутбуке). Подбор примеров
+        # под предмет/язык записи (select_fewshot) на проверке давал хуже:
+        # модель видит непривычный контекст и чаще путает диагноз.
         self.fewshot = load_fewshot(k=self.fewshot_k)
 
     def answer(self, row: dict) -> tuple[TutorAnswer, str]:
@@ -332,7 +335,7 @@ class Tutor:
         Всегда возвращает валидный TutorAnswer: битый JSON, утечку или ответ
         не на языке записи finalize() заменяет запасным вариантом без чисел.
         """
-        fewshot = select_fewshot(self.train_rows, row, self.fewshot_k) or self.fewshot
+        fewshot = self.fewshot
         try:
             raw = self.backend.generate(row, fewshot)
         except Exception as exc:  # noqa: BLE001 — сервис не должен падать на одной записи
