@@ -538,12 +538,19 @@ export default async function handler(req, res) {
   const language = body.language === 'kk' ? 'kk' : 'ru'
   const subject = mapSubject(body.subject)
   const previousQuestion = text(body.previousQuestion ?? body.previous_question)
-  const studentIsCorrect = isSameAnswer(studentAnswer, correctAnswer)
+  // Официальный /tutor всегда приходит с correct_answer из закрытого CSV.
+  // Демо-форма дизайнера поле убрала: там correctAnswer необязателен и
+  // приходит только скрыто из примеров. Флаг _official ставит api/tutor.js.
+  const official =
+    body._official === true || 'student_answer' in body || 'correct_answer' in body
+  const studentIsCorrect = correctAnswer !== '' && isSameAnswer(studentAnswer, correctAnswer)
 
-  if (!task || !studentAnswer || !correctAnswer) {
+  if (!task || !studentAnswer || (official && !correctAnswer)) {
     return send(res, 400, {
       error: 'VALIDATION',
-      message: 'Заполни задачу, ответ ученика и проверенный ответ.',
+      message: official
+        ? 'Заполни задачу, ответ ученика и проверенный ответ.'
+        : 'Заполни задачу и ответ ученика.',
     })
   }
 
@@ -556,7 +563,9 @@ export default async function handler(req, res) {
         `Язык ответа: ${language === 'kk' ? 'казахский' : 'русский'}`,
         `Задача: ${task}`,
         `Ответ ученика: ${studentAnswer}`,
-        `Правильный ответ (только для твоего анализа, не включай его в ответ): ${correctAnswer}`,
+        ...(correctAnswer
+          ? [`Правильный ответ (только для твоего анализа, не включай его в ответ): ${correctAnswer}`]
+          : []),
         ...(studentIsCorrect
           ? [
               language === 'kk'

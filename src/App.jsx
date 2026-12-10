@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ask } from './lib/ask.js'
 import TabBar from './components/TabBar.jsx'
+import Sidebar from './components/Sidebar.jsx'
+import LanguageSwitcher from './components/LanguageSwitcher.jsx'
+import { ShieldIcon } from './components/icons.jsx'
+import { TABS } from './components/navigation.jsx'
 import Examples from './pages/Examples.jsx'
 import History from './pages/History.jsx'
 import About from './pages/About.jsx'
@@ -44,6 +48,14 @@ export default function App() {
 
   const change = (event) => {
     const { name, value } = event.target
+    // Смена предмета — новый контекст задачи: старый ответ и проверочный
+    // вопрос к нему больше не относятся, иначе рядом с новым предметом
+    // висит подсказка от предыдущего запроса.
+    if (name === 'subject' && value !== form.subject) {
+      setAnswer(null)
+      setPreviousQuestion('')
+      setError('')
+    }
     setForm((current) => ({ ...current, [name]: value }))
   }
 
@@ -70,13 +82,17 @@ export default function App() {
   }
 
   function openExample(example) {
-    setForm({
+    // Язык не трогаем: пример открывается при текущем выборе пользователя,
+    // язык ответа он меняет переключателем RU/KZ уже в интерфейсе репетитора.
+    // Ответ ученика тоже не подставляем — задачу открыли готовую, а свой
+    // ответ ученик вводит сам.
+    setForm((current) => ({
       task: example.task,
-      studentAnswer: example.studentAnswer,
+      studentAnswer: '',
       correctAnswer: example.correctAnswer,
       subject: example.subject,
-      language: example.language,
-    })
+      language: current.language,
+    }))
     setAnswer(null)
     setPreviousQuestion('')
     setError('')
@@ -104,42 +120,80 @@ export default function App() {
     setError('')
   }
 
-  return (
-    <div className="min-h-screen bg-canvas pb-20">
-      <header className="mx-auto flex w-full max-w-[390px] items-center justify-between px-5 pt-[max(20px,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-2.5">
-          <img src="/assets/logo.svg" alt="" className="h-10 w-10" />
-          <span className="text-title">Tutor</span>
-        </div>
-        <span className="rounded-full bg-accentSoft px-3 py-1.5 text-caption font-bold text-brand-dark">
-          AI Education
-        </span>
-      </header>
+  const pickLanguage = (value) => change({ target: { name: 'language', value } })
 
-      <main className="mx-auto w-full max-w-[390px] px-5 pt-5">
-        {tab === 'tutor' && (
-          <Tutor
-            form={form}
-            change={change}
-            submit={submit}
-            loading={loading}
-            error={error}
-            answer={answer}
-            reset={reset}
-          />
-        )}
-        {tab === 'examples' && <Examples onOpen={openExample} />}
-        {tab === 'history' && (
-          <History
-            history={history}
-            onRestore={restore}
-            onRemove={(id) => setHistory((current) => current.filter((item) => item.id !== id))}
-            onClear={() => setHistory([])}
-            onGo={() => setTab('tutor')}
-          />
-        )}
-        {tab === 'about' && <About />}
-      </main>
+  const activeTab = TABS.find((item) => item.id === tab)
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
+      {/* Мягкий фон: пастельные пятна поверх канваса, дизайн не спорит с контентом */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-32 right-[-6rem] h-80 w-80 rounded-full bg-brand/15 blur-3xl" />
+        <div className="absolute -left-32 top-1/3 h-72 w-72 rounded-full bg-pastel-sky/50 blur-3xl" />
+        <div className="absolute bottom-[-8rem] right-1/4 h-72 w-72 rounded-full bg-pastel-lemon/40 blur-3xl" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-wide px-4 sm:px-6 lg:grid lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-10 lg:px-8">
+        <Sidebar tab={tab} onChange={setTab} />
+
+        <div className="min-w-0 pb-32 lg:pb-16">
+          {/* Шапка на мобильных и планшетах */}
+          <header className="flex items-center justify-between gap-3 pt-[max(18px,env(safe-area-inset-top))] lg:hidden">
+            <div className="flex items-center gap-2.5">
+              <img src="/assets/logo.svg" alt="" className="h-10 w-10 rounded-[14px] shadow-brand" />
+              <div className="leading-tight">
+                <p className="font-display text-[15px] font-semibold tracking-tight">Tutor</p>
+                <p className="text-[11px] font-semibold text-muted">ИИ-репетитор</p>
+              </div>
+            </div>
+            <LanguageSwitcher value={form.language} onChange={pickLanguage} />
+          </header>
+
+          {/* Верхняя строка на десктопе: текущий раздел + статус локальной работы */}
+          <header className="hidden items-center justify-between gap-4 pt-8 lg:flex">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-dark">AI Education</p>
+              <p className="mt-0.5 text-sm font-semibold text-muted">{activeTab?.label}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <LanguageSwitcher value={form.language} onChange={pickLanguage} />
+              <span className="chip bg-surface text-muted ring-1 ring-edge">
+                <ShieldIcon className="h-4 w-4 text-brand-dark" />
+                Локальная модель · без интернета
+              </span>
+            </div>
+          </header>
+
+          <main className="pt-5 lg:pt-7">
+            {tab === 'tutor' && (
+              <Tutor
+                form={form}
+                change={change}
+                submit={submit}
+                loading={loading}
+                error={error}
+                answer={answer}
+                reset={reset}
+              />
+            )}
+            {tab === 'examples' && <Examples onOpen={openExample} />}
+            {tab === 'history' && (
+              <History
+                history={history}
+                onRestore={restore}
+                onRemove={(id) => setHistory((current) => current.filter((item) => item.id !== id))}
+                onClear={() => setHistory([])}
+                onGo={() => setTab('tutor')}
+              />
+            )}
+            {tab === 'about' && <About />}
+          </main>
+
+          <footer className="mt-10 hidden text-center text-[11px] font-semibold text-inkFaint lg:block">
+            ИИ-репетитор не называет готовый ответ — он помогает дойти до него самому.
+          </footer>
+        </div>
+      </div>
 
       <TabBar tab={tab} onChange={setTab} />
     </div>

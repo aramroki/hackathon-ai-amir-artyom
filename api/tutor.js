@@ -29,6 +29,7 @@ export default async function tutor(req, res) {
   if (!raw || typeof raw !== 'object') raw = {}
 
   const mapped = {
+    _official: true,
     task: raw.task,
     studentAnswer: raw.student_answer ?? raw.studentAnswer,
     correctAnswer: raw.correct_answer ?? raw.correctAnswer,

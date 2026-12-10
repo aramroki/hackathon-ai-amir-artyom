@@ -183,6 +183,24 @@ test('/tutor: реальный HTTP-поток без готового body не
   assert.deepEqual(Object.keys(result.body).sort(), OFFICIAL_KEYS)
 })
 
+test('демо без проверенного ответа: работает (поле убрано из формы дизайнера)', async () => {
+  const result = await call({ ...BASE, correctAnswer: '' })
+  assert.equal(result.status, 200)
+  assert.deepEqual(Object.keys(result.body).sort(), OFFICIAL_KEYS)
+})
+
+test('/tutor без correct_answer: официальному контракту нужен эталон (400)', async () => {
+  const result = await callTutor({
+    subject: 'math',
+    language: 'ru',
+    task: '2x + 3 = 11',
+    student_answer: '2',
+  })
+  assert.equal(result.status, 400)
+  assert.equal(result.body.error, 'VALIDATION')
+  assert.equal(requestCount, 0)
+})
+
 test('предыдущий вопрос не повторяется', async () => {
   const previousQuestion = 'Как проверить этот шаг?'
   reply = JSON.stringify({

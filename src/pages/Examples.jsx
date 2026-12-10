@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { EXAMPLES, SUBJECTS } from '../data/examples.js'
+import { ArrowRightIcon, SubjectIcon } from '../components/icons.jsx'
 
 const SUBJECT_STYLE = {
-  математика: { bg: 'bg-pastel-mint', emoji: '🧮' },
-  физика: { bg: 'bg-pastel-sky', emoji: '⚡' },
-  химия: { bg: 'bg-pastel-peach', emoji: '🧪' },
-  информатика: { bg: 'bg-pastel-lilac', emoji: '💻' },
+  математика: { tile: 'bg-pastel-mint text-emerald-700', accent: 'from-emerald-400 to-brand' },
+  физика: { tile: 'bg-pastel-sky text-sky-700', accent: 'from-sky-400 to-blue-500' },
+  химия: { tile: 'bg-pastel-peach text-orange-700', accent: 'from-orange-400 to-amber-400' },
+  информатика: { tile: 'bg-pastel-lilac text-violet-700', accent: 'from-violet-400 to-purple-500' },
 }
 
 export default function Examples({ onOpen }) {
@@ -15,66 +16,89 @@ export default function Examples({ onOpen }) {
 
   return (
     <>
-      <header className="mb-5">
-        <h1 className="text-display">Примеры задач</h1>
-        <p className="mt-1.5 text-sm leading-snug text-muted">
-          Возьми готовый пример и открой его в репетиторе.
+      <header className="mb-5 animate-rise lg:mb-7">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-brand-dark">Готовые задачи</p>
+        <h1 className="mt-1.5 text-display tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]">Примеры задач</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted lg:text-base">
+          Возьми готовый пример — он откроется в репетиторе. Язык ответа выбери там же, в шапке: RU или KZ.
         </p>
       </header>
 
-      <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
-        {['все', ...SUBJECTS].map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setSubject(item)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs transition ${
-              subject === item
-                ? 'border-accent bg-accentSoft text-accent'
-                : 'border-edge bg-surface text-muted'
-            }`}
-          >
-            {item}
-          </button>
-        ))}
+      <div
+        role="tablist"
+        aria-label="Фильтр по предмету"
+        className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 lg:mb-6 lg:flex-wrap lg:overflow-visible"
+      >
+        {['все', ...SUBJECTS].map((item) => {
+          const active = subject === item
+          return (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSubject(item)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold capitalize leading-none transition active:scale-[0.97] ${
+                active
+                  ? 'border-ink bg-ink text-white shadow-soft'
+                  : 'border-edge bg-surface text-muted shadow-soft hover:border-brand/40 hover:text-ink'
+              }`}
+            >
+              {item !== 'все' && <SubjectIcon subject={item} className="h-4 w-4" />}
+              {item}
+            </button>
+          )
+        })}
       </div>
 
-      <div className="space-y-3">
-        {visible.map((example) => {
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {visible.map((example, index) => {
           const style = SUBJECT_STYLE[example.subject] || SUBJECT_STYLE.математика
           return (
             <article
               key={example.id}
-              className={`${style.bg} animate-rise rounded-card p-5 shadow-card`}
+              style={{ animationDelay: `${index * 0.06}s` }}
+              className="group relative flex animate-rise flex-col overflow-hidden rounded-card border border-edge bg-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-pop"
             >
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-surface/70 px-2.5 py-1 text-[11px] font-semibold text-accent">
-                  {style.emoji} {example.subject}
-                </span>
-                <span className="text-[11px] text-muted">
-                  {example.language === 'kk' ? 'Қазақ тілі' : 'Русский'}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${style.accent}`}
+              />
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <span className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-soft transition-transform group-hover:scale-105 ${style.tile}`}>
+                  <SubjectIcon subject={example.subject} className="h-6 w-6" />
                 </span>
               </div>
 
-              <p className="text-sm font-medium leading-snug text-ink">{example.task}</p>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                Ответ ученика: <span className="text-ink">{example.studentAnswer}</span>
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">
-                Эталон для проверки: <span className="text-ink">{example.correctAnswer}</span>
-              </p>
+              <p className="text-sm font-bold leading-snug text-ink">{example.task}</p>
+
+              <dl className="mt-4 space-y-1.5 rounded-field bg-field p-3.5 text-xs leading-relaxed">
+                <div className="flex gap-1.5">
+                  <dt className="shrink-0 font-semibold text-muted">Ученик:</dt>
+                  <dd className="font-semibold text-ink">{example.studentAnswer}</dd>
+                </div>
+                <div className="flex gap-1.5">
+                  <dt className="shrink-0 font-semibold text-muted">Эталон:</dt>
+                  <dd className="font-semibold text-brand-deep">{example.correctAnswer}</dd>
+                </div>
+              </dl>
 
               <button
                 type="button"
                 onClick={() => onOpen(example)}
-                className="mt-3 w-full rounded-full bg-surface py-2.5 text-xs font-bold text-accent shadow-soft transition active:scale-[0.98]"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-field py-3 text-xs font-extrabold leading-none text-brand-deep ring-1 ring-edge transition group-hover:bg-brand group-hover:text-white group-hover:ring-brand active:scale-[0.98]"
               >
                 Открыть в репетиторе
+                <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </article>
           )
         })}
       </div>
+
+      {visible.length === 0 && (
+        <p className="card text-center text-sm text-muted">Для этого предмета примеров пока нет.</p>
+      )}
     </>
   )
 }
