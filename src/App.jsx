@@ -60,25 +60,36 @@ export default function App() {
     setForm((current) => ({ ...current, [name]: value }))
   }
 
-  async function submit(event) {
-    event.preventDefault()
+  async function submit(event, options = {}) {
+    event?.preventDefault?.()
     if (loading) return
+
+    const requestLanguage = options.language || form.language
+    const isTranslation = Boolean(options.translation)
 
     setLoading(true)
     setError('')
     setAnswer(null)
 
     try {
-      const data = await ask({ ...form, previousQuestion })
+      const data = await ask({
+        ...form,
+        language: requestLanguage,
+        // При переводе готового ответа предыдущий вопрос на старом языке
+        // не передаём: модель заново сформулирует его на новом языке.
+        previousQuestion: isTranslation ? '' : previousQuestion,
+      })
       setAnswer(data)
       setPreviousQuestion(data.checkQuestion || '')
-      setHistory((current) =>
-        [{ id: Date.now(), ...form, answer: data }, ...current].slice(0, 5),
-      )
+      if (!isTranslation) {
+        setHistory((current) =>
+          [{ id: Date.now(), ...form, language: requestLanguage, answer: data }, ...current].slice(0, 5),
+        )
+      }
     } catch (err) {
       setError(
         err.message ||
-          (form.language === 'kk'
+          (requestLanguage === 'kk'
             ? 'Қызметпен байланысу мүмкін болмады.'
             : 'Не удалось связаться с сервисом.'),
       )
@@ -126,7 +137,18 @@ export default function App() {
     setError('')
   }
 
-  const pickLanguage = (value) => change({ target: { name: 'language', value } })
+  const pickLanguage = (value) => {
+    change({ target: { name: 'language', value } })
+    // Готовый ответ — текст на языке генерации. При смене языка сразу
+    // перегенерируем его на новый (историю дублем не пишем), иначе рядом
+    // с казахским интерфейсом висит русский диагноз и наоборот.
+    if (answer && form.task && form.studentAnswer && !loading) {
+      void submit(null, { language: value, translation: true })
+    } else if (answer) {
+      setAnswer(null)
+      setPreviousQuestion('')
+    }
+  }
 
   const t = uiText(form.language)
   const activeTab = TABS.find((item) => item.id === tab)
