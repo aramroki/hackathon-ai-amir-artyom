@@ -13,15 +13,7 @@ import {
   WifiOffIcon,
 } from '../components/icons.jsx'
 import SubjectWheel from '../components/SubjectWheel.jsx'
-
-// Подсказки в полях под предмет с колеса: вопрос и ответ ученика не должны
-// оставаться «математическими», когда выбран другой предмет.
-const TASK_PLACEHOLDERS = {
-  математика: 'Например: реши уравнение 2x + 3 = 11',
-  физика: 'Например: машина едет 10 м/с в течение 2 с — найди путь',
-  химия: 'Например: сбалансируй реакцию H2 + O2 → H2O',
-  информатика: 'Например: цикл прибавляет i от 1 до 5 — чему равна сумма?',
-}
+import { subjectLabel, uiText } from '../lib/i18n.js'
 
 const fieldClass =
   'w-full rounded-field border border-edge bg-field px-4 py-3 text-[15px] leading-relaxed text-ink shadow-[inset_0_1px_2px_rgba(16,24,40,0.04)] ' +
@@ -34,7 +26,7 @@ function Spinner() {
   )
 }
 
-function Loader() {
+function Loader({ t }) {
   return (
     <div className="card animate-rise" role="status" aria-live="polite">
       <div className="mb-4 flex items-center gap-3">
@@ -47,7 +39,7 @@ function Loader() {
             />
           ))}
         </div>
-        <span className="text-caption font-bold text-muted">Репетитор думает…</span>
+        <span className="text-caption font-bold text-muted">{t.loaderTitle}</span>
       </div>
       <div className="space-y-2.5">
         {['w-full', 'w-11/12', 'w-2/3'].map((w, i) => (
@@ -57,29 +49,21 @@ function Loader() {
           />
         ))}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-inkFaint">
-        Ищем тип ошибки и собираем подсказки по шагам — готовый ответ не называем.
-      </p>
+      <p className="mt-4 text-xs leading-relaxed text-inkFaint">{t.loaderText}</p>
     </div>
   )
 }
 
-function EmptyResult() {
+function EmptyResult({ t }) {
   // Правая колонка на десктопе до первого вопроса: показывает формат ответа.
-  const steps = [
-    { title: 'Диагноз ошибки', text: 'Что пошло не так и почему' },
-    { title: 'Шаги к решению', text: '2–4 направляющих шага без ответа' },
-    { title: 'Проверочный вопрос', text: 'Проверка себя в конце' },
-  ]
+  const steps = t.emptySteps
   return (
     <div className="card animate-rise hidden border-dashed bg-surface/70 lg:block">
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-brand">
         <SparklesIcon className="h-6 w-6" />
       </span>
-      <h2 className="mt-4 text-title">Здесь появится подсказка</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted">
-        Заполни форму слева и нажми «Спросить» — репетитор не назовёт готовый ответ, а проведёт к нему по шагам.
-      </p>
+      <h2 className="mt-4 text-title">{t.emptyTitle}</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">{t.emptyText}</p>
       <ol className="mt-5 space-y-3">
         {steps.map((step, index) => (
           <li key={step.title} className="flex items-center gap-3">
@@ -107,6 +91,7 @@ export default function Tutor({
   reset,
 }) {
   const pick = (name, value) => change({ target: { name, value } })
+  const t = uiText(form.language).tutor
 
   return (
     <>
@@ -131,11 +116,18 @@ export default function Tutor({
         >
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wide text-brand-dark">
             <span className="h-2 w-2 rounded-full bg-brand" />
-            Пример подсказки
+            {form.language === 'kk' ? 'Кеңес мысалы' : 'Пример подсказки'}
           </p>
-          <p className="mt-2 text-sm font-semibold leading-snug text-ink">Ты сложил отдельно числители и знаменатели.</p>
+          <p className="mt-2 text-sm font-semibold leading-snug text-ink">
+            {form.language === 'kk'
+              ? 'Сен алымдар мен бөлімдерді бөлек қостың.'
+              : 'Ты сложил отдельно числители и знаменатели.'}
+          </p>
           <ol className="mt-3 space-y-2">
-            {['Сначала — общий знаменатель', 'Потом сложи числители'].map((text, i) => (
+            {(form.language === 'kk'
+              ? ['Алдымен — ортақ бөлім', 'Содан кейін алымдарды қос']
+              : ['Сначала — общий знаменатель', 'Потом сложи числители']
+            ).map((text, i) => (
               <li key={text} className="flex items-center gap-2 text-xs text-muted">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-extrabold text-white">
                   {i + 1}
@@ -149,12 +141,12 @@ export default function Tutor({
         <div className="relative lg:max-w-[560px] xl:pr-24">
           <span className="chip bg-white/70 text-brand-deep ring-1 ring-white/80 backdrop-blur">
             <SparklesIcon className="h-4 w-4" />
-            ИИ-репетитор · RU / KK
+            {t.chipAi}
           </span>
           <h1 className="mt-4 text-[30px] font-extrabold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[44px]">
-            Разберёмся{' '}
+            {t.heroTitleA}{' '}
             <span className="relative inline-block whitespace-nowrap">
-              <span className="bg-gradient-to-r from-brand to-brand-deep bg-clip-text text-transparent">вместе</span>
+              <span className="bg-gradient-to-r from-brand to-brand-deep bg-clip-text text-transparent">{t.heroTitleB}</span>
               <svg
                 aria-hidden="true"
                 viewBox="0 0 120 12"
@@ -166,21 +158,19 @@ export default function Tutor({
               </svg>
             </span>
           </h1>
-          <p className="mt-3 max-w-xl text-body leading-relaxed text-muted">
-            Разбор задач по разным предметам
-          </p>
+          <p className="mt-3 max-w-xl text-body leading-relaxed text-muted">{t.heroText}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="chip bg-white/70 text-ink ring-1 ring-white/80">
               <ListIcon className="h-4 w-4 text-brand-dark" />
-              Объясняет по шагам
+              {t.chipSteps}
             </span>
             <span className="chip bg-white/70 text-ink ring-1 ring-white/80">
               <WifiOffIcon className="h-4 w-4 text-brand-dark" />
-              Без интернета
+              {t.chipOffline}
             </span>
             <span className="chip bg-white/70 text-ink ring-1 ring-white/80">
               <GlobeIcon className="h-4 w-4 text-brand-dark" />
-              Русский и казахский
+              {t.chipLangs}
             </span>
           </div>
         </div>
@@ -197,14 +187,14 @@ export default function Tutor({
               <GradCapIcon className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold tracking-tight text-ink">Задача ученика</h2>
-              <p className="mt-0.5 text-sm leading-snug text-muted">Ответим подсказкой по шагам, а не готовым решением.</p>
+              <h2 className="text-base font-extrabold tracking-tight text-ink">{t.formTitle}</h2>
+              <p className="mt-0.5 text-sm leading-snug text-muted">{t.formSub}</p>
             </div>
           </div>
 
           <div>
             <label className={labelClass} htmlFor="task">
-              Задача
+              {t.labelTask}
             </label>
             <textarea
               id="task"
@@ -213,14 +203,14 @@ export default function Tutor({
               required
               value={form.task}
               onChange={change}
-              placeholder={TASK_PLACEHOLDERS[form.subject] || TASK_PLACEHOLDERS.математика}
+              placeholder={t.placeholders[form.subject] || t.placeholders.математика}
               className={`${fieldClass} resize-none`}
             />
           </div>
 
           <div className="mt-4">
             <label className={labelClass} htmlFor="studentAnswer">
-              Ответ ученика
+              {t.labelStudent}
             </label>
             <textarea
               id="studentAnswer"
@@ -229,24 +219,24 @@ export default function Tutor({
               required
               value={form.studentAnswer}
               onChange={change}
-              placeholder="Ваш ответ"
+              placeholder={t.studentPlaceholder}
               className={`${fieldClass} resize-none`}
             />
           </div>
 
           <div className="mt-5">
-            <span className={labelClass}>Предмет</span>
-            <SubjectWheel value={form.subject} onChange={(value) => pick('subject', value)} />
+            <span className={labelClass}>{t.labelSubject}</span>
+            <SubjectWheel value={form.subject} onChange={(value) => pick('subject', value)} lang={form.language} />
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary mt-6">
             {loading ? (
               <>
-                <Spinner /> Думаю…
+                <Spinner /> {t.thinking}
               </>
             ) : (
               <>
-                Спросить репетитора
+                {t.ask}
                 <ArrowRightIcon className="h-5 w-5" />
               </>
             )}
@@ -254,9 +244,9 @@ export default function Tutor({
         </form>
 
         <div className={loading || answer || error ? 'mt-4 lg:mt-0' : 'lg:mt-0'}>
-          {loading && <Loader />}
+          {loading && <Loader t={t} />}
 
-          {!loading && !answer && !error && <EmptyResult />}
+          {!loading && !answer && !error && <EmptyResult t={t} />}
 
           {!loading && !answer && error && (
             <div role="alert" className="card animate-rise border-danger/20 bg-danger-soft">
@@ -265,11 +255,9 @@ export default function Tutor({
                   <AlertIcon className="h-6 w-6" />
                 </span>
                 <div>
-                  <h2 className="text-base font-extrabold text-ink">Сервис недоступен</h2>
+                  <h2 className="text-base font-extrabold text-ink">{t.errorTitle}</h2>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{error}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-inkFaint">
-                    Проверь, что запущен локальный сервис и Ollama, затем попробуй ещё раз.
-                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-inkFaint">{t.errorHint}</p>
                 </div>
               </div>
             </div>
@@ -283,17 +271,17 @@ export default function Tutor({
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-dark text-white shadow-brand">
                     <CheckCircleIcon className="h-5 w-5" />
                   </span>
-                  <h2 className="text-base font-extrabold text-ink">Подсказка готова</h2>
+                  <h2 className="text-base font-extrabold text-ink">{t.answerTitle}</h2>
                   <span className="chip ml-auto bg-accentSoft text-brand-deep ring-1 ring-brand/10">
                     <SubjectIcon subject={form.subject} className="h-3.5 w-3.5" />
-                    <span className="capitalize">{form.subject}</span>
+                    <span className="capitalize">{subjectLabel(form.language, form.subject)}</span>
                   </span>
                 </div>
 
                 <div>
                   <h3 className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-brand-dark">
                     <SearchIcon className="h-4 w-4" />
-                    Диагноз ошибки
+                    {t.diagnosis}
                   </h3>
                   <p className="rounded-field bg-brand-tint p-4 text-[15px] leading-relaxed text-ink">{answer.diagnosis}</p>
                 </div>
@@ -301,7 +289,7 @@ export default function Tutor({
                 <div>
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-brand-dark">
                     <ListIcon className="h-4 w-4" />
-                    Шаги к решению
+                    {t.steps}
                   </h3>
                   <ol className="relative space-y-3.5">
                     <span
@@ -322,14 +310,14 @@ export default function Tutor({
                 <div className="rounded-field border border-amber-200/70 bg-pastel-lemon/60 p-4">
                   <h3 className="mb-1 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-amber-700">
                     <HelpIcon className="h-4 w-4" />
-                    Проверь себя
+                    {t.checkYourself}
                   </h3>
                   <p className="text-sm leading-relaxed text-ink">{answer.checkQuestion}</p>
                 </div>
 
                 <button type="button" onClick={reset} className="btn-secondary">
                   <RefreshIcon className="h-4 w-4 text-brand-dark" />
-                  Начать заново
+                  {t.reset}
                 </button>
               </div>
             </section>

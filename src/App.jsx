@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ask } from './lib/ask.js'
+import { uiText } from './lib/i18n.js'
 import TabBar from './components/TabBar.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import LanguageSwitcher from './components/LanguageSwitcher.jsx'
@@ -75,7 +76,12 @@ export default function App() {
         [{ id: Date.now(), ...form, answer: data }, ...current].slice(0, 5),
       )
     } catch (err) {
-      setError(err.message || 'Не удалось связаться с сервисом.')
+      setError(
+        err.message ||
+          (form.language === 'kk'
+            ? 'Қызметпен байланысу мүмкін болмады.'
+            : 'Не удалось связаться с сервисом.'),
+      )
     } finally {
       setLoading(false)
     }
@@ -122,6 +128,7 @@ export default function App() {
 
   const pickLanguage = (value) => change({ target: { name: 'language', value } })
 
+  const t = uiText(form.language)
   const activeTab = TABS.find((item) => item.id === tab)
 
   return (
@@ -134,7 +141,7 @@ export default function App() {
       </div>
 
       <div className="relative mx-auto w-full max-w-wide px-4 sm:px-6 lg:grid lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-10 lg:px-8">
-        <Sidebar tab={tab} onChange={setTab} />
+        <Sidebar tab={tab} onChange={setTab} lang={form.language} />
 
         <div className="min-w-0 pb-32 lg:pb-16">
           {/* Шапка на мобильных и планшетах */}
@@ -143,7 +150,7 @@ export default function App() {
               <img src="/assets/logo.svg" alt="" className="h-10 w-10 rounded-[14px] shadow-brand" />
               <div className="leading-tight">
                 <p className="font-display text-[15px] font-semibold tracking-tight">Tutor</p>
-                <p className="text-[11px] font-semibold text-muted">ИИ-репетитор</p>
+                <p className="text-[11px] font-semibold text-muted">{t.subtitle}</p>
               </div>
             </div>
             <LanguageSwitcher value={form.language} onChange={pickLanguage} />
@@ -153,13 +160,13 @@ export default function App() {
           <header className="hidden items-center justify-between gap-4 pt-8 lg:flex">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-dark">AI Education</p>
-              <p className="mt-0.5 text-sm font-semibold text-muted">{activeTab?.label}</p>
+              <p className="mt-0.5 text-sm font-semibold text-muted">{activeTab ? t.tabs[activeTab.id] : ''}</p>
             </div>
             <div className="flex items-center gap-3">
               <LanguageSwitcher value={form.language} onChange={pickLanguage} />
               <span className="chip bg-surface text-muted ring-1 ring-edge">
                 <ShieldIcon className="h-4 w-4 text-brand-dark" />
-                Локальная модель · без интернета
+                {t.localChip}
               </span>
             </div>
           </header>
@@ -176,7 +183,7 @@ export default function App() {
                 reset={reset}
               />
             )}
-            {tab === 'examples' && <Examples onOpen={openExample} />}
+            {tab === 'examples' && <Examples onOpen={openExample} lang={form.language} />}
             {tab === 'history' && (
               <History
                 history={history}
@@ -184,18 +191,19 @@ export default function App() {
                 onRemove={(id) => setHistory((current) => current.filter((item) => item.id !== id))}
                 onClear={() => setHistory([])}
                 onGo={() => setTab('tutor')}
+                lang={form.language}
               />
             )}
-            {tab === 'about' && <About />}
+            {tab === 'about' && <About lang={form.language} />}
           </main>
 
           <footer className="mt-10 hidden text-center text-[11px] font-semibold text-inkFaint lg:block">
-            ИИ-репетитор не называет готовый ответ — он помогает дойти до него самому.
+            {t.footer}
           </footer>
         </div>
       </div>
 
-      <TabBar tab={tab} onChange={setTab} />
+      <TabBar tab={tab} onChange={setTab} lang={form.language} />
     </div>
   )
 }

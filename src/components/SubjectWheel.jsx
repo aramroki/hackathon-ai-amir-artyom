@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { SUBJECTS } from '../data/examples.js'
 import { ChevronDownIcon, SubjectIcon } from './icons.jsx'
+import { subjectLabel } from '../lib/i18n.js'
 
 const ITEM_W = 118
 const COUNT = SUBJECTS.length
@@ -16,7 +17,7 @@ const EDGE = COUNT * 2
 const RECENTER = COUNT * 5
 
 // Затемнены только надписи невыбранных предметов по краям — иконки и рамка светлые.
-export default function SubjectWheel({ value, onChange }) {
+export default function SubjectWheel({ value, onChange, lang = 'ru' }) {
   const listRef = useRef(null)
   const flatIndexRef = useRef(MIDDLE_FLAT + Math.max(0, SUBJECTS.indexOf(value)))
   // Последний предмет, который выставил сам компонент при прокрутке: по нему
@@ -147,7 +148,7 @@ export default function SubjectWheel({ value, onChange }) {
                   active ? 'font-extrabold text-ink opacity-100' : 'font-bold text-muted opacity-55'
                 }`}
               >
-                {subject}
+                {subjectLabel(lang, subject)}
               </span>
             </button>
           )
@@ -182,7 +183,7 @@ export default function SubjectWheel({ value, onChange }) {
             type="button"
             role="tab"
             aria-selected={active}
-            aria-label={subject}
+            aria-label={subjectLabel(lang, subject)}
             onClick={() => scrollToSubject(i)}
             className={`h-2 rounded-full capitalize transition-all duration-300 ${
               active ? 'w-7 bg-gradient-to-r from-brand to-brand-dark' : 'w-2 bg-ink/15 hover:bg-ink/30'

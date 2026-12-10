@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EXAMPLES, SUBJECTS } from '../data/examples.js'
 import { ArrowRightIcon, SubjectIcon } from '../components/icons.jsx'
+import { subjectLabel, uiText } from '../lib/i18n.js'
 
 const SUBJECT_STYLE = {
   математика: { tile: 'bg-pastel-mint text-emerald-700', accent: 'from-emerald-400 to-brand' },
@@ -9,7 +10,8 @@ const SUBJECT_STYLE = {
   информатика: { tile: 'bg-pastel-lilac text-violet-700', accent: 'from-violet-400 to-purple-500' },
 }
 
-export default function Examples({ onOpen }) {
+export default function Examples({ onOpen, lang = 'ru' }) {
+  const t = uiText(lang).examples
   const [subject, setSubject] = useState('все')
 
   const visible = subject === 'все' ? EXAMPLES : EXAMPLES.filter((item) => item.subject === subject)
@@ -17,11 +19,9 @@ export default function Examples({ onOpen }) {
   return (
     <>
       <header className="mb-5 animate-rise lg:mb-7">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-brand-dark">Готовые задачи</p>
-        <h1 className="mt-1.5 text-display tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]">Примеры задач</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted lg:text-base">
-          Возьми готовый пример — он откроется в репетиторе. Язык ответа выбери там же, в шапке: RU или KZ.
-        </p>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-brand-dark">{t.eyebrow}</p>
+        <h1 className="mt-1.5 text-display tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]">{t.title}</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted lg:text-base">{t.subtitle}</p>
       </header>
 
       <div
@@ -45,7 +45,7 @@ export default function Examples({ onOpen }) {
               }`}
             >
               {item !== 'все' && <SubjectIcon subject={item} className="h-4 w-4" />}
-              {item}
+              {item === 'все' ? t.all : subjectLabel(lang, item)}
             </button>
           )
         })}
@@ -74,11 +74,11 @@ export default function Examples({ onOpen }) {
 
               <dl className="mt-4 space-y-1.5 rounded-field bg-field p-3.5 text-xs leading-relaxed">
                 <div className="flex gap-1.5">
-                  <dt className="shrink-0 font-semibold text-muted">Ученик:</dt>
+                  <dt className="shrink-0 font-semibold text-muted">{t.student}</dt>
                   <dd className="font-semibold text-ink">{example.studentAnswer}</dd>
                 </div>
                 <div className="flex gap-1.5">
-                  <dt className="shrink-0 font-semibold text-muted">Эталон:</dt>
+                  <dt className="shrink-0 font-semibold text-muted">{t.standard}</dt>
                   <dd className="font-semibold text-brand-deep">{example.correctAnswer}</dd>
                 </div>
               </dl>
@@ -88,7 +88,7 @@ export default function Examples({ onOpen }) {
                 onClick={() => onOpen(example)}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-field py-3 text-xs font-extrabold leading-none text-brand-deep ring-1 ring-edge transition group-hover:bg-brand group-hover:text-white group-hover:ring-brand active:scale-[0.98]"
               >
-                Открыть в репетиторе
+                {t.open}
                 <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </article>
@@ -97,7 +97,7 @@ export default function Examples({ onOpen }) {
       </div>
 
       {visible.length === 0 && (
-        <p className="card text-center text-sm text-muted">Для этого предмета примеров пока нет.</p>
+        <p className="card text-center text-sm text-muted">{t.empty}</p>
       )}
     </>
   )

@@ -1,15 +1,18 @@
 import { TABS } from './navigation.jsx'
+import { uiText } from '../lib/i18n.js'
 
 // Мобильная навигация: плавающая «пилюля» с блюром.
 // На десктопе (lg) вместо неё работает Sidebar — компонент скрыт.
-export default function TabBar({ tab, onChange }) {
+export default function TabBar({ tab, onChange, lang = 'ru' }) {
+  const t = uiText(lang)
   return (
     <nav
       aria-label="Основная навигация"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-[max(14px,env(safe-area-inset-bottom))] lg:hidden"
     >
       <div className="glass pointer-events-auto flex w-full max-w-[430px] items-center gap-1 rounded-full p-1.5">
-        {TABS.map(({ id, label, Icon }) => {
+        {TABS.map(({ id, Icon }) => {
+          const label = t.tabs[id]
           const active = id === tab
           return (
             <button

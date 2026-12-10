@@ -1,21 +1,25 @@
 import { TABS } from './navigation.jsx'
 import { ShieldIcon } from './icons.jsx'
+import { uiText } from '../lib/i18n.js'
 
 // Десктопная навигация слева (показывается с lg). На мобильных — TabBar внизу.
-export default function Sidebar({ tab, onChange }) {
+export default function Sidebar({ tab, onChange, lang = 'ru' }) {
+  const t = uiText(lang)
   return (
     <aside className="sticky top-0 hidden h-screen shrink-0 flex-col py-8 lg:flex">
       <div className="flex items-center gap-3">
         <img src="/assets/logo.svg" alt="" className="h-11 w-11 rounded-2xl shadow-brand" />
         <div className="leading-tight">
           <p className="font-display text-[15px] font-semibold tracking-tight text-ink">Tutor</p>
-          <p className="text-caption font-semibold text-muted">ИИ-репетитор</p>
+          <p className="text-caption font-semibold text-muted">{t.subtitle}</p>
         </div>
         <span className="chip ml-auto bg-accentSoft text-brand-deep">AI Education</span>
       </div>
 
       <nav aria-label="Основная навигация" className="mt-10 space-y-1.5">
-        {TABS.map(({ id, label, hint, Icon }) => {
+        {TABS.map(({ id, Icon }) => {
+          const label = t.tabs[id]
+          const hint = t.hints[id]
           const active = id === tab
           return (
             <button
@@ -53,13 +57,13 @@ export default function Sidebar({ tab, onChange }) {
         <div className="relative">
           <span className="chip bg-white/10 text-brand-soft ring-1 ring-white/15">
             <ShieldIcon className="h-3.5 w-3.5" />
-            Локально и приватно
+            {t.about.principles[0].title}
           </span>
           <p className="mt-3 text-sm font-semibold leading-snug">
-            Модель Qwen3.5-0.8B работает на устройстве — данные не уходят в интернет.
+            {t.about.principles[0].text}
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-white/60">
-            Русский и казахский языки · математика, физика, химия, информатика
+            {t.about.principles[2].title} · {Object.values(t.subjects).join(', ').toLowerCase()}
           </p>
         </div>
       </div>
