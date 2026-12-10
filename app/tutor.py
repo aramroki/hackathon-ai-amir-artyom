@@ -195,6 +195,32 @@ def fallback_answer(row: dict) -> TutorAnswer:
     return TutorAnswer(diagnosis, list(steps), question)
 
 
+_EXTRA_STEPS = {
+    "ru": [
+        "Проверь результат подстановкой в условие задачи.",
+        "Сверь единицы измерения с условием задачи.",
+    ],
+    "kk": [
+        "Нәтижені есеп шартына қойып тексеріңіз.",
+        "Өлшем бірліктерін есеп шартымен салыстырыңыз.",
+    ],
+}
+
+
+def _pad_four_steps(steps: list[str], base_steps: list[str], lang: str) -> list[str]:
+    """Гарантирует ровно 4 шага: модельные — первые, добивка из fallback/extra."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for step in [*steps, *base_steps, *_EXTRA_STEPS.get(lang, _EXTRA_STEPS["ru"])]:
+        key = step.strip().lower()
+        if key and key not in seen:
+            seen.add(key)
+            out.append(step)
+        if len(out) == 4:
+            break
+    return out[:4]
+
+
 def finalize(parsed: TutorAnswer | None, row: dict) -> TutorAnswer:
     """Чинит формат, язык и утечку. Второй запрос к модели не делает: лимит — 10 секунд."""
     if parsed is not None:
@@ -204,6 +230,7 @@ def finalize(parsed: TutorAnswer | None, row: dict) -> TutorAnswer:
         parsed = TutorAnswer("", [], "")
 
     base = fallback_answer(row)
+    lang = "kk" if row.get("language") == "kk" else "ru"
     if not parsed.diagnosis:
         parsed.diagnosis = base.diagnosis
     if len(parsed.hint_steps) < 2:
@@ -214,7 +241,10 @@ def finalize(parsed: TutorAnswer | None, row: dict) -> TutorAnswer:
     student_right = is_same_answer(row.get("student_answer", ""), row.get("correct_answer", ""))
     leaked = not student_right and leaks_answer(parsed.text(), row.get("correct_answer", ""), row.get("task", ""))
     if leaked or not language_ok(parsed.text(), row.get("language", "ru")):
-        return base
+        return TutorAnswer(base.diagnosis, _pad_four_steps(base.hint_steps, [], lang), base.check_question)
+    # Добивка до 4 шагов — только после проверки языка/утечки, иначе
+    # казахские fallback-шаги замаскируют русский ответ модели под казахский.
+    parsed.hint_steps = _pad_four_steps(parsed.hint_steps, base.hint_steps, lang)
     return parsed
 
 

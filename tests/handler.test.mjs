@@ -154,7 +154,7 @@ test('успешный ответ: ровно три поля официальн
   assert.equal(result.status, 200)
   assert.deepEqual(Object.keys(result.body).sort(), OFFICIAL_KEYS)
   assert.equal(result.body.check_question, 'Какое действие ты сделаешь дальше?')
-  assert.equal(result.body.hint_steps.length, 2)
+  assert.equal(result.body.hint_steps.length, 4)
   assert.equal(requestCount, 1)
 })
 

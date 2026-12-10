@@ -104,6 +104,21 @@ class FinalizeTest(unittest.TestCase):
         tutor.answer(ROW)
         self.assertEqual(seen["fewshot"], [{"subject": "physics", "language": "ru"}])
 
+    def test_finalize_pads_to_exactly_four_steps(self):
+        parsed = parse_answer(
+            json.dumps(
+                {
+                    "diagnosis": "Ошибка в шаге.",
+                    "hint_steps": ["Шаг один.", "Шаг два."],
+                    "check_question": "Что дальше?",
+                },
+                ensure_ascii=False,
+            )
+        )
+        self.assertEqual(len(finalize(parsed, ROW).hint_steps), 4)
+        self.assertEqual(len(finalize(None, ROW).hint_steps), 4)
+        self.assertEqual(len(finalize(None, ROW_KK).hint_steps), 4)
+
     def test_correct_student_answer_is_confirmed(self):
         row = {**ROW, "student_answer": "5"}
         output = json.dumps(
